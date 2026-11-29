@@ -2,12 +2,13 @@
 # agent-inbox の記録と削除の自己点検。実行: bash script/agent-inbox.test.sh
 set -eu
 cd "$(dirname "$0")"
-export AGENT_INBOX_DIR="$(mktemp -d)"
+AGENT_INBOX_DIR="$(mktemp -d)"
+export AGENT_INBOX_DIR
 trap 'rm -rf "$AGENT_INBOX_DIR"' EXIT
 unset AGENT_INBOX FZF_PROMPT HERDR_PANE_ID
 
 stop() { jq -n --arg m "$1" '{last_assistant_message: $m, session_id: "s1", cwd: "/tmp"}' | ./agent-inbox record; }
-n() { ls "$AGENT_INBOX_DIR/$1" 2>/dev/null | wc -l | tr -d ' '; }
+n() { find "$AGENT_INBOX_DIR/$1" -type f 2>/dev/null | wc -l | tr -d ' '; }
 titles() { jq -r .title "$AGENT_INBOX_DIR"/main/*.json | sort | paste -sd, -; }
 eq() { [ "$2" = "$3" ] || { echo "NG: $1: 期待「$3」 実際「$2」"; exit 1; }; }
 
@@ -51,5 +52,9 @@ touch "$AGENT_INBOX_DIR/../agent-inbox-outside.json"
 ./agent-inbox remove "$AGENT_INBOX_DIR/../agent-inbox-outside.json"
 [ -e "$AGENT_INBOX_DIR/../agent-inbox-outside.json" ] || { echo "NG: 保存先の外を消した"; exit 1; }
 rm -f "$AGENT_INBOX_DIR/../agent-inbox-outside.json"
+
+# 一覧の欄は、fzfのプロンプトで見分ける
+case "$(FZF_PROMPT='念のため見る> ' ./agent-inbox toggle)" in *"list main"*) ;; *) echo "NG: 欄の切り替え"; exit 1 ;; esac
+case "$(FZF_PROMPT='読んで対応する> ' ./agent-inbox toggle)" in *"list other"*) ;; *) echo "NG: 欄の切り替え"; exit 1 ;; esac
 
 echo "OK"

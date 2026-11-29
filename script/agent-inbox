@@ -82,7 +82,7 @@ header() {
     *) echo "見出しの無い発言 (24時間で消える)。返事待ちが紛れていないかだけ確かめる" ;;
   esac
   echo "Enter: 移動  Ctrl-X: 消す  Ctrl-O: 欄の切り替え  Esc: 閉じる"
-  echo "j/k: 報告を選ぶ  J/K: 本文を1行送る  Ctrl-D/Ctrl-U: 本文を半ページ送る"
+  echo "↑/↓: 報告を選ぶ  Ctrl-D/Ctrl-U: 本文を半ページ送る  文字: 絞り込む"
 }
 
 # fzfへ返す操作の列。いまの欄はプロンプトで見分ける
@@ -138,7 +138,6 @@ open() {
     --header "$(header)" \
     --preview "jq -r .body {1}" --preview-window 'down,75%,wrap' \
     --preview-label ' 本文 ' \
-    --bind 'j:down,k:up,J:preview-down,K:preview-up' \
     --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' \
     --bind "enter:become('$SELF' go {2} {1})" \
     --bind "ctrl-x:execute-silent('$SELF' remove {1})+reload('$SELF' list)+transform-header('$SELF' header)" \

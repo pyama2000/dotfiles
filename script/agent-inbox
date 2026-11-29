@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# エージェントの報告を1件ずつ残し、Herdrの中の一覧で確かめて消すための道具。
+#   agent-inbox record   Claude CodeのStopフックから呼ぶ (標準入力にフックのJSON)
+#   agent-inbox          一覧を開く (Herdrのキーから呼ぶ)
+#   agent-inbox off [ペインID]   委任先のペインを記録の対象から外す (on で戻す。省くと自分のペイン)
+# 報告の行頭の「## 報告: 作業名」ごとに1件を main へ、見出しの無い文は other へ残す。
+# other は書き忘れを拾うための欄で、24時間たつと消える。
+set -u
+umask 077
+
+DIR="${AGENT_INBOX_DIR:-$HOME/.local/state/agent-inbox}"
+SELF="$0"
+
+record() {
+  # 委任先 (担当オーケストレーター、ワーカー、レビュアー) は、起動時の環境変数かペインの印で除外する
+  [ "${AGENT_INBOX:-}" = off ] && return 0
+  [ -f "$DIR/off/${HERDR_PANE_ID:-}" ] && return 0
+  mkdir -p "$DIR/main" "$DIR/other"
+  find "$DIR/other" -type f -mmin +1440 -delete 2>/dev/null
+  local n=0 item
+  jq -c --arg pane "${HERDR_PANE_ID:-}" '
+    . as $in
+    | reduce (($in.last_assistant_message // "") | tostring | split("\n"))[] as $l
+        ({fence: false, items: [{kind: "other", title: "", lines: []}]};
+          if ($l | test("^\\s*(```|~~~)")) then .fence = (.fence | not) | .items[-1].lines += [$l]
+          # コードブロックの中の見出しは、書き方の例なので報告として扱わない
+          elif (.fence | not) and ($l | test("^## 報告\\s*([:：]|$)")) then
+            .items += [{kind: "main", title: ($l | sub("^## 報告\\s*[:：]?\\s*"; "")), lines: []}]
+          else .items[-1].lines += [$l] end)
+    | .items[]
+    | .body = (.lines | join("\n") | sub("^\\s+"; "") | sub("\\s+$"; ""))
+    | select(.kind == "main" or .body != "")
+    | {kind, title: (if .kind == "main" and .title == "" then "(名前なし)" else .title end),
+       body, ts: (now | floor), pane: $pane, session: ($in.session_id // ""), cwd: ($in.cwd // "")}
+  ' | while IFS= read -r item; do
+    n=$((n + 1))
+    printf '%s\n' "$item" >"$DIR/$(jq -r .kind <<<"$item")/$(date +%s)-$$-$n.json"
+  done
+}
+
+# 1行 = ファイル <TAB> 移動先のペイン <TAB> 経過 <TAB> ワークスペース/タブ <TAB> 作業名か本文の冒頭
+list() {
+  local kind="${1:-}"
+  # 引数が無いときはfzfのプロンプトから、いま見ている欄を決める
+  [ -n "$kind" ] || case "${FZF_PROMPT:-}" in 別の欄*) kind=other ;; *) kind=main ;; esac
+  local files=("$DIR/$kind"/*.json)
+  [ -e "${files[0]}" ] || return 0
+  jq -rn \
+    --argjson a "$(herdr agent list 2>/dev/null || echo '{}')" \
+    --argjson w "$(herdr workspace list 2>/dev/null || echo '{}')" \
+    --argjson t "$(herdr tab list 2>/dev/null || echo '{}')" '
+    ($a.result.agents // []) as $agents
+    | (($w.result.workspaces // []) | map({key: .workspace_id, value: .label}) | from_entries) as $ws
+    | (($t.result.tabs // []) | map({key: .tab_id, value: .label}) | from_entries) as $tabs
+    | inputs as $i
+    # ペインを別のタブへ移すとペインIDが変わるので、先にセッションIDで探す
+    | (first($agents[] | select($i.session != "" and .agent_session.value == $i.session))
+       // first($agents[] | select(.pane_id == $i.pane)) // null) as $ag
+    | ((now - $i.ts) / 60 | floor) as $m
+    | [input_filename, ($ag.pane_id // ""),
+       (if $m < 60 then "\($m)分前" elif $m < 1440 then "\($m / 60 | floor)時間前" else "\($m / 1440 | floor)日前" end),
+       (if $ag then "\($ws[$ag.workspace_id] // "?")/\($tabs[$ag.tab_id] // "?")" else "(閉じたペイン)" end),
+       (if $i.kind == "main" then $i.title else ($i.body | gsub("\\s+"; " ") | .[0:60]) end)]
+    | @tsv' "${files[@]}"
+}
+
+count() {
+  local files=("$DIR/$1"/*.json)
+  [ -e "${files[0]}" ] && echo "${#files[@]}" || echo 0
+}
+
+header() {
+  echo "未回答 $(count main)件   別の欄 $(count other)件"
+  echo "Enter: 移動  Ctrl-X: 消す  Ctrl-O: 欄の切り替え  Esc: 閉じる"
+}
+
+# fzfへ返す操作の列。いまの欄はプロンプトで見分ける
+toggle() {
+  case "${FZF_PROMPT:-}" in
+    別の欄*) echo "change-prompt(未回答> )+reload('$SELF' list main)" ;;
+    *) echo "change-prompt(別の欄> )+reload('$SELF' list other)" ;;
+  esac
+}
+
+remove() {
+  case "$(dirname "$1")" in "$DIR/main" | "$DIR/other") ;; *) return 1 ;; esac
+  # 試用の振り返り用に、受け取った時刻と消した時刻を残す
+  jq -r --arg now "$(date +%s)" '[.ts, $now, .kind, .title] | @tsv' "$1" >>"$DIR/removed.tsv" 2>/dev/null
+  rm -f -- "$1"
+}
+
+open() {
+  mkdir -p "$DIR/main" "$DIR/other"
+  list main | fzf --delimiter '\t' --with-nth 3.. --no-sort --layout reverse --prompt '未回答> ' \
+    --header "$(header)" \
+    --preview "jq -r .body {1}" --preview-window 'down,50%,wrap' \
+    --bind "enter:become([ -n {2} ] && herdr agent focus {2} >/dev/null)" \
+    --bind "ctrl-x:execute-silent('$SELF' remove {1})+reload('$SELF' list)+transform-header('$SELF' header)" \
+    --bind "ctrl-o:transform('$SELF' toggle)"
+  return 0
+}
+
+case "${1:-open}" in
+  record) record ;; # Stopフックは0以外で終わると会話を止めるので、失敗しても0で終える
+  list) list "${2:-}" ;;
+  header) header ;;
+  toggle) toggle ;;
+  remove) remove "$2" ;;
+  off) mkdir -p "$DIR/off" && touch "$DIR/off/${2:-${HERDR_PANE_ID:?ペインIDを指定してください}}" ;;
+  on) rm -f "$DIR/off/${2:-${HERDR_PANE_ID:?ペインIDを指定してください}}" ;;
+  open) open ;;
+  *) echo "使い方: agent-inbox [open|record|list [main|other]|off [ペインID]|on [ペインID]]" >&2; exit 1 ;;
+esac
+exit 0

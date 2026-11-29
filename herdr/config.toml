@@ -86,6 +86,18 @@ type = "plugin_action"
 command = "persiyanov.reviewr.toggle"
 description = "reviewr を開閉"
 
+# --- 報告の一覧(script/agent-inbox) ---
+# 利用者と直接話すエージェントの報告を 1 件ずつ残した一覧を重ねて開く。
+# 対象はエージェントなので ctrl 層。ctrl+i は Tab、ctrl+m は Enter と同じ
+# 符号になるため、未回答(unanswered)の u にした。
+[[keys.command]]
+key = "prefix+ctrl+u"
+type = "popup"
+command = "/Users/takahiko-yamashita/dotfiles/script/agent-inbox"
+width = "80%"
+height = "80%"
+description = "報告の一覧を開く"
+
 [ui]
 # tmux の new-window と同様、名前入力なしで即タブ作成
 prompt_new_tab_name = false

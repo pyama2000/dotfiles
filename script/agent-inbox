@@ -89,12 +89,46 @@ remove() {
   rm -f -- "$1"
 }
 
+# 報告を出したペインへ移り、報告が画面の外にあれば、Claude Codeの会話表示 (ctrl+o) の検索でその位置まで送る。
+# 送った後は会話表示のままなので、利用者が q か Esc で入力欄へ戻る
+go() {
+  local pane="$1" q
+  [ -n "$pane" ] || return 0
+  herdr agent focus "$pane" >/dev/null 2>&1
+  q=$(jq -r 'if .kind == "main" then .title else (.body | split("\n")[0] | .[0:40]) end' "$2" 2>/dev/null)
+  [ -n "$q" ] && [ "$q" != "(名前なし)" ] || return 0
+  # キーを送るのは入力待ちのClaude Codeだけ。作業中や承認待ちの画面では、キーが別の操作になる
+  herdr agent list 2>/dev/null | jq -e --arg p "$pane" \
+    '.result.agents[] | select(.pane_id == $p and .agent == "claude" and .agent_status == "idle")' >/dev/null || return 0
+  local seen
+  seen=$(herdr pane read "$pane" --source visible 2>/dev/null)
+  case "$seen" in *"$q"*) return 0 ;; esac
+  # 画面の表示を1手ずつ確かめ、期待と違えばそこで止める (検索欄が出ていないのにEnterを送ると発言になる)
+  see() { herdr pane wait-output "$pane" --source visible --timeout 2000 "$@" >/dev/null 2>&1; }
+  case "$seen" in *'Showing detailed transcript'*) ;; *) herdr pane send-keys "$pane" ctrl+o >/dev/null 2>&1 ;; esac
+  # 会話表示に入ったと確かめられないときは、もう一度切り替えて元へ戻す
+  see --match 'Showing detailed transcript' || { herdr pane send-keys "$pane" ctrl+o >/dev/null 2>&1; return 0; }
+  herdr pane send-keys "$pane" / >/dev/null 2>&1
+  see --match 'Search transcript' || return 0
+  herdr pane send-text "$pane" "$q" >/dev/null 2>&1
+  if see --regex '[0-9]+ of [0-9]+'; then
+    herdr pane send-keys "$pane" enter >/dev/null 2>&1
+  else
+    # 見つからなければ検索と会話表示を閉じて、元の入力欄へ戻す
+    herdr pane send-keys "$pane" escape >/dev/null 2>&1
+    see --match 'Showing detailed transcript' && herdr pane send-keys "$pane" escape >/dev/null 2>&1
+  fi
+  return 0
+}
+
 open() {
   mkdir -p "$DIR/main" "$DIR/other"
   list main | fzf --delimiter '\t' --with-nth 3.. --no-sort --layout reverse --prompt '未回答> ' \
     --header "$(header)" \
-    --preview "jq -r .body {1}" --preview-window 'down,50%,wrap' \
-    --bind "enter:become([ -n {2} ] && herdr agent focus {2} >/dev/null)" \
+    --preview "jq -r .body {1}" --preview-window 'down,75%,wrap' \
+    --preview-label ' 本文 (続きは Ctrl-D、戻るは Ctrl-U) ' \
+    --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' \
+    --bind "enter:become('$SELF' go {2} {1})" \
     --bind "ctrl-x:execute-silent('$SELF' remove {1})+reload('$SELF' list)+transform-header('$SELF' header)" \
     --bind "ctrl-o:transform('$SELF' toggle)"
   return 0
@@ -106,6 +140,7 @@ case "${1:-open}" in
   header) header ;;
   toggle) toggle ;;
   remove) remove "$2" ;;
+  go) go "${2:-}" "${3:-}" ;;
   off) mkdir -p "$DIR/off" && touch "$DIR/off/${2:-${HERDR_PANE_ID:?ペインIDを指定してください}}" ;;
   on) rm -f "$DIR/off/${2:-${HERDR_PANE_ID:?ペインIDを指定してください}}" ;;
   open) open ;;

@@ -53,6 +53,19 @@ touch "$AGENT_INBOX_DIR/../agent-inbox-outside.json"
 [ -e "$AGENT_INBOX_DIR/../agent-inbox-outside.json" ] || { echo "NG: 保存先の外を消した"; exit 1; }
 rm -f "$AGENT_INBOX_DIR/../agent-inbox-outside.json"
 
+# 続けて押したCtrl-Xが消し終えた報告を指したら、見えている一覧で次に残る報告を消す。末尾なら上の報告を消す
+m="$AGENT_INBOX_DIR/main"
+rm -f "$m"/*.json
+for i in 1 2 3 4; do echo '{}' >"$m/$i.json"; done
+left() { find "$m" -type f -exec basename {} \; | sort | paste -sd, -; }
+printf '%s\tx\n' "$m/1.json" "$m/2.json" "$m/3.json" "$m/4.json" >"$AGENT_INBOX_DIR/shown"
+./agent-inbox remove "$m/1.json" "$AGENT_INBOX_DIR/shown"
+./agent-inbox remove "$m/1.json" "$AGENT_INBOX_DIR/shown"
+eq "続けて消す" "$(left)" "3.json,4.json"
+./agent-inbox remove "$m/4.json" "$AGENT_INBOX_DIR/shown"
+./agent-inbox remove "$m/4.json" "$AGENT_INBOX_DIR/shown"
+eq "末尾から続けて消す" "$(left)" ""
+
 # 一覧の欄は、fzfのプロンプトで見分ける
 case "$(FZF_PROMPT='念のため見る> ' ./agent-inbox toggle)" in *"list main"*) ;; *) echo "NG: 欄の切り替え"; exit 1 ;; esac
 case "$(FZF_PROMPT='読んで対応する> ' ./agent-inbox toggle)" in *"list other"*) ;; *) echo "NG: 欄の切り替え"; exit 1 ;; esac

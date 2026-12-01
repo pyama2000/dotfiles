@@ -93,11 +93,26 @@ toggle() {
   esac
 }
 
+# 2つ目の引数は、いま一覧に見えている行のファイル ({*f})
 remove() {
-  case "$(dirname "$1")" in "$DIR/main" | "$DIR/other") ;; *) return 1 ;; esac
+  local f="$1" seen='' last='' x
+  # 続けて押したCtrl-Xは一覧の更新より先に届き、消し終えた報告を指す。
+  # そのときは、一覧が更新されていればカーソルが乗る報告 (その下、末尾なら上) を消す
+  if [ ! -e "$f" ] && [ -f "${2:-}" ]; then
+    while IFS=$'\t' read -r x _; do
+      if [ "$x" = "$1" ]; then
+        seen=1
+      elif [ -e "$x" ]; then
+        [ -n "$seen" ] && f=$x && break
+        last=$x
+      fi
+    done <"$2"
+    [ -n "$seen" ] && [ ! -e "$f" ] && f=$last
+  fi
+  case "$(dirname "$f")" in "$DIR/main" | "$DIR/other") ;; *) return 1 ;; esac
   # 試用の振り返り用に、受け取った時刻と消した時刻を残す
-  jq -r --arg now "$(date +%s)" '[.ts, $now, .kind, .title] | @tsv' "$1" >>"$DIR/removed.tsv" 2>/dev/null
-  rm -f -- "$1"
+  jq -r --arg now "$(date +%s)" '[.ts, $now, .kind, .title] | @tsv' "$f" >>"$DIR/removed.tsv" 2>/dev/null
+  rm -f -- "$f"
 }
 
 # 報告を出したペインへ移り、報告が画面の外にあれば、Claude Codeの会話表示 (ctrl+o) の検索でその位置まで送る。
@@ -140,7 +155,7 @@ open() {
     --preview-label ' 本文 ' \
     --bind 'ctrl-d:preview-down,ctrl-u:preview-up' \
     --bind "enter:become('$SELF' go {2} {1})" \
-    --bind "ctrl-x:execute-silent('$SELF' remove {1})+reload('$SELF' list)+transform-header('$SELF' header)" \
+    --bind "ctrl-x:execute-silent('$SELF' remove {1} {*f})+reload('$SELF' list)+transform-header('$SELF' header)" \
     --bind "ctrl-o:transform('$SELF' toggle)"
   return 0
 }
@@ -150,7 +165,7 @@ case "${1:-open}" in
   list) list "${2:-}" ;;
   header) header "${2:-}" ;;
   toggle) toggle ;;
-  remove) remove "$2" ;;
+  remove) remove "$2" "${3:-}" ;;
   go) go "${2:-}" "${3:-}" ;;
   off) mkdir -p "$DIR/off" && touch "$DIR/off/${2:-${HERDR_PANE_ID:?ペインIDを指定してください}}" ;;
   on) rm -f "$DIR/off/${2:-${HERDR_PANE_ID:?ペインIDを指定してください}}" ;;

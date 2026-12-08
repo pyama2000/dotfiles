@@ -21,7 +21,7 @@ aliases:
     platform-pr: pr create --assignee "@me" --reviewer RettyInc/platform --title
     add-reviewer-platform: pr edit --add-reviewer RettyInc/platform
     add-team-reviewer: pr edit --add-reviewer RettyInc/platform
-    oncall1-pr: pr create --assignee "@me" --reviewer kodmm,math-miki,sam-the-hai,naokiwakata --title
+    oncall1-pr: pr create --assignee "@me" --reviewer math-miki,sam-the-hai,pikatenor --title
     add-oncall1-reviewer: pr edit --add-reviewer math-miki,sam-the-hai,pikatenor
     oncall3-pr: pr create --assignee "@me" --reviewer imaizume,math-miki,eyasy1217 --title
     add-oncall3-reviewer: pr edit --add-reviewer imaizume,math-miki,eyasy1217

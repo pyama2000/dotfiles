@@ -111,7 +111,8 @@ trusted_hash = "sha256:5b2c1dfa8c7ecc5e8881c8e69479f65d46ed727e0bc5b8e7b4553cee9
 trusted_content_hash = "sha256:0388aaf6df117720976ab0b3d080b06f3bb883605cf0ac256cecfaebf30a5b4d"
 
 [hooks.state."i-have-adhd@i-have-adhd:hooks/hooks.json:session_start:0:0"]
-trusted_hash = "sha256:f14f820a4bb04f568faf482695f08471d7ed733a25fd94181693a7be4f06a637"
+trusted_hash = "sha256:b6c104b44512dee7931941d3e6dca15b3ae89ea74bc6c926e7138a35e817bd7d"
+trusted_content_hash = "sha256:b9cbc803d2c0f82ed561a6c82edcb32856f546cb4ef63811e67d8c24c5f497c1"
 
 [tui]
 theme = "gruvbox-dark"

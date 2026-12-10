@@ -19,3 +19,4 @@ packages:
 - name: fujiwara/lambroll@v1.6.1
 - name: github/copilot-cli@v1.0.124
 - name: hashicorp/terraform-ls@v0.39.1
+- name: fastly/cli@v17.3.0

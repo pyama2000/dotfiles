@@ -42,7 +42,7 @@ abbr -a ghl "ghq list"
 # cargo
 abbr -a rfmt "cargo fmt"
 abbr -a cch "cargo check --color=always"
-abbr -a clippy "cargo clippy"
+abbr -a clippy "cargo clippy --all-targets --all-features --workspace -- -D warnings"
 # Docker
 abbr -a dc "docker compose"
 # terraform

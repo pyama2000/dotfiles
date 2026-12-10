@@ -112,7 +112,7 @@ trusted_content_hash = "sha256:0388aaf6df117720976ab0b3d080b06f3bb883605cf0ac256
 
 [hooks.state."i-have-adhd@i-have-adhd:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:b6c104b44512dee7931941d3e6dca15b3ae89ea74bc6c926e7138a35e817bd7d"
-trusted_content_hash = "sha256:b9cbc803d2c0f82ed561a6c82edcb32856f546cb4ef63811e67d8c24c5f497c1"
+trusted_content_hash = "sha256:2e65ceecbc934e3543abbe6d6a5bfbf76110fe06615a23fd2eaa56ab6381aefe"
 
 [tui]
 theme = "gruvbox-dark"

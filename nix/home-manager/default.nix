@@ -31,7 +31,7 @@ in
   home.username = user;
   # ホームディレクトリはプラットフォーム毎に異なります（macOS は /Users、Linux は /home）。
   home.homeDirectory = lib.mkForce (
-    if pkgs.stdenv.isDarwin then "/Users/${user}" else "/home/${user}"
+    if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}" else "/home/${user}"
   );
 
   # This value determines the Home Manager release that your configuration is
@@ -171,7 +171,7 @@ in
     pkgs.nixd
     pkgs.nixfmt
   ]
-  ++ lib.optionals pkgs.stdenv.isDarwin [
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
     # GNU userland（macOS の BSD 版を置き換えます。Linux はネイティブに備えるため不要）
     pkgs.coreutils
     pkgs.gnused

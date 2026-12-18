@@ -1,5 +1,5 @@
-model = "gpt-6.2-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 [projects."/Users/takahiko-yamashita/ghq/github.com/takahiko-yamashita/gourmet-service"]
 trust_level = "trusted"
 
@@ -87,6 +87,9 @@ trust_level = "trusted"
 [projects."/Users/takahiko-yamashita/ghq/github.com/takahiko-yamashita/kanban"]
 trust_level = "trusted"
 
+[projects."/Users/takahiko-yamashita/ghq/github.com/RettyInc/contract-payment"]
+trust_level = "trusted"
+
 [features]
 hooks = true
 
@@ -99,20 +102,20 @@ experimental_mode = true
 trusted_hash = "sha256:061c82430ee36a3de59e5fe605289a9c059cbb81884226f24e2b65425ffb53d5"
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:session_start:0:0"]
-trusted_hash = "sha256:defea43402fc8edba23234c694a1117cf80efc2da38968a40a1004cd9d63f725"
-trusted_content_hash = "sha256:0388aaf6df117720976ab0b3d080b06f3bb883605cf0ac256cecfaebf30a5b4d"
+trusted_hash = "sha256:daf379e76869a7d247bb3242b5bff22323f3e5ef50562367ec4927f2c53ad0c3"
+trusted_content_hash = "sha256:50753edfee4636365c29c19c8fcd8625a5ab00858585f8069b9293b45472b791"
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:user_prompt_submit:0:0"]
-trusted_hash = "sha256:5aa5ec474e0bb546f207794993b37fdf7507e54a64e09216be164c5b7b42a197"
-trusted_content_hash = "sha256:0388aaf6df117720976ab0b3d080b06f3bb883605cf0ac256cecfaebf30a5b4d"
+trusted_hash = "sha256:42baa92dc2217962e020809202d3b220109ae2b8054aca82134e99ca8e79e0c3"
+trusted_content_hash = "sha256:50753edfee4636365c29c19c8fcd8625a5ab00858585f8069b9293b45472b791"
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:subagent_start:0:0"]
-trusted_hash = "sha256:5b2c1dfa8c7ecc5e8881c8e69479f65d46ed727e0bc5b8e7b4553cee9e5c3daf"
-trusted_content_hash = "sha256:0388aaf6df117720976ab0b3d080b06f3bb883605cf0ac256cecfaebf30a5b4d"
+trusted_hash = "sha256:5bb9f1539103753f3ef32a26f36584f18ff49107f529fc3ea4a8f24e17f2686e"
+trusted_content_hash = "sha256:50753edfee4636365c29c19c8fcd8625a5ab00858585f8069b9293b45472b791"
 
 [hooks.state."i-have-adhd@i-have-adhd:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:b6c104b44512dee7931941d3e6dca15b3ae89ea74bc6c926e7138a35e817bd7d"
-trusted_content_hash = "sha256:2e65ceecbc934e3543abbe6d6a5bfbf76110fe06615a23fd2eaa56ab6381aefe"
+trusted_content_hash = "sha256:732de88bd85acc12adc145786e33358e28b2fa7e79aa168741b6058ac80e3da6"
 
 [tui]
 theme = "gruvbox-dark"

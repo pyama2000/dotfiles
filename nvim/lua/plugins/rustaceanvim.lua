@@ -1,11 +1,11 @@
 return {
   "mrcjkb/rustaceanvim",
-  version = "^5",
+  version = "^9",
   lazy = false,
   config = function()
     vim.g.rustaceanvim = {
       -- Plugin configuration
-      tools = {},
+      tools = { float_win_config = { border = "single" } },
       -- LSP configuration
       server = {
         default_settings = {

@@ -12,7 +12,7 @@
   "open-browser-github.vim": { "branch": "master", "commit": "ac7c034e300f36d591ef234dcd5eb5cd5c07c74f" },
   "open-browser-unicode.vim": { "branch": "master", "commit": "c710a5ed6181f4c38ae9059fda6c29612f1ee429" },
   "open-browser.vim": { "branch": "master", "commit": "7d4c1d8198e889d513a030b5a83faa07606bac27" },
-  "rustaceanvim": { "branch": "master", "commit": "e9c5aaba16fead831379d5f44617547a90b913c7" },
+  "rustaceanvim": { "branch": "master", "commit": "df10b902a13c4dc4283370c8b1f894dee52c4c7f" },
   "schemastore.nvim": { "branch": "main", "commit": "0cb3bd8fb50772b568e1bb175e893ebf77571876" },
   "snacks.nvim": { "branch": "main", "commit": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e" },
   "toggleterm.nvim": { "branch": "main", "commit": "50ea089fc548917cc3cc16b46a8211833b9e3c7c" },

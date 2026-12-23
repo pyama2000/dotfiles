@@ -90,6 +90,9 @@ trust_level = "trusted"
 [projects."/Users/takahiko-yamashita/ghq/github.com/RettyInc/contract-payment"]
 trust_level = "trusted"
 
+[projects."/Users/takahiko-yamashita/workspace/try-restate"]
+trust_level = "trusted"
+
 [features]
 hooks = true
 

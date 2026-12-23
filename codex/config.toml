@@ -156,6 +156,10 @@ ref = "main"
 source_type = "git"
 source = "https://github.com/umputun/revdiff.git"
 
+[marketplaces.github-noodles]
+source_type = "git"
+source = "https://github.com/github/noodles-plugin.git"
+
 [plugins."superpowers@claude-plugins-official"]
 enabled = true
 
@@ -177,6 +181,9 @@ enabled = true
 [plugins."revdiff@revdiff"]
 enabled = true
 
+[plugins."noodles@github-noodles"]
+enabled = true
+
 [mcp_servers.awslabs_aws-knowledge-mcp-server]
 url = "https://knowledge-mcp.global.api.aws"
 
@@ -191,3 +198,10 @@ args = ["mcp-proxy-for-aws@1.6.2", "https://aws-mcp.us-east-1.api.aws/mcp", "--s
 [mcp_servers.astro-docs]
 command = "npx"
 args = ["-y", "mcp-remote", "https://mcp.docs.astro.build/mcp"]
+
+[mcp_servers.noodles-remote]
+url = "https://api.githubcopilot.com/mcp/x/noodles"
+bearer_token_env_var = "GITHUB_PAT"
+
+[shell_environment_policy.filters]
+GITHUB_PAT = "exclude"

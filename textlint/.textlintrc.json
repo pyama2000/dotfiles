@@ -14,6 +14,6 @@
       "no-ai-list-formatting": { "disableBoldListItems": true },
       "ai-tech-writing-guideline": false
     },
-    "prh": { "rulePaths": ["./prh.yml"] }
+    "prh": { "rulePaths": ["./prh.yml", "./prh-user-review.yml"] }
   }
 }

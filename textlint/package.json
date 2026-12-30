@@ -1,7 +1,7 @@
 {
   "private": true,
   "dependencies": {
-    "@textlint-ja/textlint-rule-preset-ai-writing": "1.7.3",
+    "@textlint-ja/textlint-rule-preset-ai-writing": "1.7.4",
     "textlint": "16.2.6",
     "textlint-rule-max-ten": "5.0.1",
     "textlint-rule-no-doubled-joshi": "5.1.2",
